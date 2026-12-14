@@ -19,7 +19,10 @@ cc_library(
     hdrs = ["assertion_handler.hpp"],
     include_prefix = "score/mw/launch_manager/common",
     strip_include_prefix = "/score/launch_manager/src/daemon/src/common",
-    visibility = ["//score/launch_manager:__subpackages__"],
+    visibility = [
+        "//score/launch_manager:__subpackages__",
+        "//tests:__subpackages__",
+    ],
     deps = ["@score_baselibs//score/language/futurecpp"],
     alwayslink = True,
 )

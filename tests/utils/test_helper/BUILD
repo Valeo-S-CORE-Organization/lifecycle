@@ -58,6 +58,7 @@ cc_library(
     visibility = ["//tests:__subpackages__"],
     deps = [
         ":test_runner",
+        "//score/launch_manager/src/daemon/src/common:assertion_handler",
         "//score/launch_manager/src/lm_control",
         "@googletest//:gtest_main",
     ],
@@ -161,6 +162,7 @@ cc_binary(
         ":arg_parser",
         "//score/launch_manager:alive_cc",
         "//score/launch_manager:lifecycle_cc",
+        "//score/launch_manager/src/daemon/src/common:assertion_handler",
     ],
 )
 

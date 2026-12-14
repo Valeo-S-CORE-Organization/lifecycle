@@ -28,6 +28,7 @@ cc_binary(
         ":alive_overflow_files",
         "//score/launch_manager:alive_cc",
         "//score/launch_manager:lifecycle_cc",
+        "//score/launch_manager/src/daemon/src/common:assertion_handler",
     ],
 )
 

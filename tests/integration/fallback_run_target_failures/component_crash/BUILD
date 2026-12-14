@@ -30,6 +30,7 @@ cc_binary(
     deps = [
         ":crash_files",
         "//score/launch_manager:lifecycle_cc",
+        "//score/launch_manager/src/daemon/src/common:assertion_handler",
     ],
 )
 

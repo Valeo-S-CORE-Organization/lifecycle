@@ -17,7 +17,10 @@ load("//tests/utils/bazel:integration.bzl", "integration_test")
 cc_binary(
     name = "cpp_reporting_process",
     srcs = ["cpp_reporting_process.cpp"],
-    deps = ["//score/launch_manager:lifecycle_cc"],
+    deps = [
+        "//score/launch_manager:lifecycle_cc",
+        "//score/launch_manager/src/daemon/src/common:assertion_handler",
+    ],
 )
 
 cc_binary(

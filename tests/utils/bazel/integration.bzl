@@ -84,15 +84,23 @@ def integration_test(
 
     install_name = install_name or name
     bin_pkg_name = "{}_binaries_pkg".format(name)
+    debug_binaries_name = "{}_debug_binaries".format(name)
     lm_config_name = "{}_lm_config".format(name)
     lm_config_pkg_name = "{}_lm_config_pkg".format(name)
     mw_com_config_pkg_name = "{}_mw_com_config_pkg".format(name)
     files_pkg_name = "{}_files_pkg".format(name)
     test_tar_name = "{}_test_tar".format(name)
 
+    # Rebuild binaries with SCORE_LANGUAGE_FUTURECPP_ASSERT_LEVEL_DEBUG so that
+    # debug asserts in the launch manager and lm_control libraries are compiled in.
+    _binaries_with_debug_asserts(
+        name = debug_binaries_name,
+        srcs = binaries,
+    )
+
     pkg_files(
         name = bin_pkg_name,
-        srcs = binaries,
+        srcs = [":{}".format(debug_binaries_name)],
         attributes = pkg_attributes(mode = "0555"),
         prefix = "tests/{}".format(install_name),
     )
@@ -253,5 +261,33 @@ launch_manager_with_watchdog = rule(
             default = "//score/launch_manager",
             cfg = _watchdog_transition,
         ),
+    },
+)
+
+_DEBUG_ASSERT_DEFINE = "-DSCORE_LANGUAGE_FUTURECPP_ASSERT_LEVEL_DEBUG"
+
+def _debug_asserts_transition_impl(settings, _attr):
+    existing = settings["//command_line_option:cxxopt"]
+    if _DEBUG_ASSERT_DEFINE in existing:
+        return {"//command_line_option:cxxopt": existing}
+    return {"//command_line_option:cxxopt": existing + [_DEBUG_ASSERT_DEFINE]}
+
+_debug_asserts_transition = transition(
+    implementation = _debug_asserts_transition_impl,
+    inputs = ["//command_line_option:cxxopt"],
+    outputs = ["//command_line_option:cxxopt"],
+)
+
+def _binaries_with_debug_asserts_impl(ctx):
+    return [DefaultInfo(files = depset(transitive = [
+        s[DefaultInfo].files
+        for s in ctx.attr.srcs
+    ]))]
+
+_binaries_with_debug_asserts = rule(
+    implementation = _binaries_with_debug_asserts_impl,
+    doc = "Rebuilds the given binaries with SCORE_LANGUAGE_FUTURECPP_ASSERT_LEVEL_DEBUG set via a configuration transition, so debug asserts in linked libraries are compiled in.",
+    attrs = {
+        "srcs": attr.label_list(allow_files = True, cfg = _debug_asserts_transition),
     },
 )

@@ -30,6 +30,7 @@ cc_binary(
     visibility = ["//tests/integration/component_activation_timeout:__pkg__"],
     deps = [
         "//score/launch_manager:lifecycle_cc",
+        "//score/launch_manager/src/daemon/src/common:assertion_handler",
     ],
 )
 
